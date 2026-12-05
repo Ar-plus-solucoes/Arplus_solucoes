@@ -21,9 +21,9 @@ window.ARPLUS_DATA = {
 
   /* Serviços */
   services: [
-    {icon:"◆", title:"Instalação", text:"Instalação completa com acabamento e teste final."},
+    {icon:"✪", title:"Instalação", text:"Instalação completa com acabamento e teste final."},
     {icon:"↻", title:"Manutenção preventiva", text:"Limpeza técnica e revisão para melhor desempenho."},
-    {icon:"!", title:"Conserto", text:"Diagnóstico e reparo de falhas no equipamento."},
+    {icon:"⚒", title:"Conserto", text:"Diagnóstico e reparo de falhas no equipamento."},
     {icon:"✦", title:"Higienização", text:"Limpeza profunda para reduzir odores e contaminantes."}
   ],
 
