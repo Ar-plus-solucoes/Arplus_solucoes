@@ -1,7 +1,7 @@
 const CFG = {
   /* Supabase */
-  url: "https://gqfwvutqxzsqqnavzlkh.supabase.co",
-  key: "sb_publishable_FKZ5_NOo7p7UQB5oFMelUg_ggE82qQo",
+  url: "https://hwxcyjofkgpppckzekaa.supabase.co",
+  key: "sb_publishable_W6QdzbuRoi8IroR-iAfmeA_CEP7vlxc",
 
   /* Contato */
   wa: "5519991874740",

@@ -255,19 +255,6 @@
     });
   }
 
-  function initAccount() {
-    const app = document.getElementById("app"); if (!app) return;
-    app.innerHTML = `<div class="authbox card"><div class="tabs"><button type="button" class="on" data-tab="login">Entrar</button><button type="button" data-tab="signup">Criar conta</button></div><form id="authForm"><div class="fld signup-only" style="display:none"><label>Nome</label><input name="nome"></div><div class="fld"><label>E-mail</label><input name="email" type="email" required></div><div class="fld"><label>Senha</label><input name="senha" type="password" minlength="6" required></div><button class="btn btn-p" type="submit" style="width:100%">Entrar</button></form></div>`;
-    const tabs = app.querySelectorAll(".tabs button");
-    let mode = "login";
-    tabs.forEach(tab => tab.addEventListener("click", () => { tabs.forEach(t => t.classList.remove("on")); tab.classList.add("on"); mode = tab.dataset.tab; app.querySelector(".signup-only").style.display = mode === "signup" ? "grid" : "none"; app.querySelector("#authForm button").textContent = mode === "signup" ? "Criar conta" : "Entrar"; }));
-    document.getElementById("authForm").addEventListener("submit", event => {
-      event.preventDefault(); const form = new FormData(event.currentTarget); const email = form.get("email");
-      localStorage.setItem("arplus_user", JSON.stringify({email, nome:form.get("nome") || email.split("@")[0]}));
-      toast(mode === "signup" ? "Conta criada neste dispositivo!" : "Login realizado neste dispositivo!");
-    });
-  }
-
   function initWorks() {
     const app = document.getElementById("app"); if (!app) return;
     app.innerHTML = `<div class="g3 gal">${DATA.works.map((work, index) => `<figure data-index="${index}"><div class="pimg">${workMarkup(work)}</div><figcaption>${work.title}</figcaption></figure>`).join("")}</div><dialog id="mediaDialog"><button class="ib x" type="button" aria-label="Fechar">×</button><div id="dialogMedia"></div></dialog>`;
@@ -367,7 +354,7 @@
 
   const initializers = {
     home:initHome, produtos:initProducts, servicos:initServices, contato:initContact,
-    carrinho:initCart, checkout:initCheckout, conta:initAccount, trabalhos:initWorks, avaliacoes:initReviews
+    carrinho:initCart, checkout:initCheckout, trabalhos:initWorks, avaliacoes:initReviews
   };
   if (initializers[page]) initializers[page]();
   reveal(); updateCartBadge();
