@@ -18,6 +18,26 @@
   };
   const money = value => new Intl.NumberFormat("pt-BR", {style:"currency", currency:"BRL"}).format(value);
   const page = document.body.dataset.page || "home";
+  let supabaseClient;
+
+  function getSupabaseClient() {
+    if (!window.supabase || typeof CFG === "undefined") {
+      throw new Error("Supabase não está configurado.");
+    }
+    if (!supabaseClient) supabaseClient = window.supabase.createClient(CFG.url, CFG.key);
+    return supabaseClient;
+  }
+
+  async function getCouponPercent(code) {
+    const {data, error} = await getSupabaseClient().rpc("validar_cupom", {p_codigo:code});
+    if (error) throw error;
+    if (data === null) return null;
+    const percent = Number(data);
+    if (!Number.isInteger(percent) || percent < 1 || percent > 100) {
+      throw new Error("O Supabase retornou um percentual de cupom inválido.");
+    }
+    return percent;
+  }
 
   function imageMarkup(src, alt, placeholder) {
     if (src) return `<img src="${src}" alt="${alt || "Imagem"}" loading="lazy">`;
@@ -183,23 +203,50 @@
         if (button.dataset.action === "remove") current.splice(current.indexOf(item), 1);
         setCart(current); render();
       }));
-      document.getElementById("applyCoupon").addEventListener("click", () => {
+      document.getElementById("applyCoupon").addEventListener("click", async event => {
         const code = document.getElementById("coupon").value.trim().toUpperCase();
-        if (code === "ARPLUS10") { localStorage.setItem("arplus_coupon", code); toast("Cupom ARPLUS10 aplicado!"); }
-        else toast("Cupom inválido.", true);
+        if (!code) { toast("Informe um cupom.", true); return; }
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const percent = await getCouponPercent(code);
+          if (percent === null) { toast("Cupom inválido ou inativo.", true); return; }
+          localStorage.setItem("arplus_coupon", code);
+          toast(`Cupom aplicado: ${percent}% de desconto!`);
+        } catch (error) {
+          console.warn("Não foi possível validar o cupom no Supabase:", error);
+          toast("Não foi possível validar o cupom. Tente novamente.", true);
+        } finally {
+          button.disabled = false;
+        }
       });
     };
     render();
   }
 
-  function initCheckout() {
+  async function initCheckout() {
     const app = document.getElementById("app");
     if (!app) return;
     const cart = getCart();
     if (!cart.length) { app.innerHTML = `<div class="card c"><h2>Não há itens no pedido</h2><a class="btn btn-p" href="produtos.html">Escolher produtos</a></div>`; return; }
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const discount = localStorage.getItem("arplus_coupon") === "ARPLUS10" ? subtotal * .1 : 0;
-    app.innerHTML = `<form id="checkoutForm" class="cartgrid"><div class="card"><h2>Dados do cliente</h2><div class="fg"><div class="fld"><label>Nome completo</label><input name="nome" required></div><div class="fld"><label>Telefone</label><input name="telefone" required></div><div class="fld full"><label>E-mail</label><input name="email" type="email"></div><div class="fld"><label>CEP</label><input name="cep" required></div><div class="fld"><label>Cidade</label><input name="cidade" required></div><div class="fld full"><label>Endereço</label><input name="endereco" required></div><div class="fld full"><label>Observações</label><textarea name="observacao"></textarea></div></div><h3>Pagamento</h3><div class="pay"><label><input type="radio" name="pagamento" value="Pix" checked> Pix</label><label><input type="radio" name="pagamento" value="Cartão"> Cartão</label><label><input type="radio" name="pagamento" value="Dinheiro"> Dinheiro</label></div></div><aside class="card sum"><h2>Resumo</h2><dl><dt>Subtotal</dt><dd>${money(subtotal)}</dd></dl>${discount ? `<dl><dt>Desconto</dt><dd>−${money(discount)}</dd></dl>` : ""}<div class="tot"><span>Total</span><span>${money(subtotal-discount)}</span></div><button class="btn btn-p" type="submit">Confirmar pedido</button></aside></form>`;
+    let couponPercent = 0;
+    const couponCode = localStorage.getItem("arplus_coupon");
+    if (couponCode) {
+      try {
+        couponPercent = await getCouponPercent(couponCode) || 0;
+        if (!couponPercent) {
+          localStorage.removeItem("arplus_coupon");
+          toast("O cupom não existe ou está inativo.", true);
+        }
+      } catch (error) {
+        console.warn("Não foi possível validar o cupom no Supabase:", error);
+        localStorage.removeItem("arplus_coupon");
+        toast("Não foi possível validar o cupom. O pedido seguirá sem desconto.", true);
+      }
+    }
+    const discount = subtotal * couponPercent / 100;
+    app.innerHTML = `<form id="checkoutForm" class="cartgrid"><div class="card"><h2>Dados do cliente</h2><div class="fg"><div class="fld"><label>Nome completo</label><input name="nome" required></div><div class="fld"><label>Telefone</label><input name="telefone" required></div><div class="fld full"><label>E-mail</label><input name="email" type="email"></div><div class="fld"><label>CEP</label><input name="cep" required></div><div class="fld"><label>Cidade</label><input name="cidade" required></div><div class="fld full"><label>Endereço</label><input name="endereco" required></div><div class="fld full"><label>Observações</label><textarea name="observacao"></textarea></div></div><h3>Pagamento</h3><div class="pay"><label><input type="radio" name="pagamento" value="Pix" checked> Pix</label><label><input type="radio" name="pagamento" value="Cartão"> Cartão</label><label><input type="radio" name="pagamento" value="Dinheiro"> Dinheiro</label></div></div><aside class="card sum"><h2>Resumo</h2><dl><dt>Subtotal</dt><dd>${money(subtotal)}</dd></dl>${discount ? `<dl><dt>Desconto (${couponPercent}%)</dt><dd>−${money(discount)}</dd></dl>` : ""}<div class="tot"><span>Total</span><span>${money(subtotal-discount)}</span></div><button class="btn btn-p" type="submit">Confirmar pedido</button></aside></form>`;
     document.getElementById("checkoutForm").addEventListener("submit", event => {
       event.preventDefault(); const form = new FormData(event.currentTarget);
       const lines = cart.map(item => `• ${item.qty}x ${item.name} — ${money(item.price * item.qty)}`).join("\n");
@@ -264,7 +311,7 @@
     if (!window.supabase || typeof CFG === "undefined") return;
 
     try {
-      const client = window.supabase.createClient(CFG.url, CFG.key);
+      const client = getSupabaseClient();
 
       const productsResult = await client
         .from("produtos")

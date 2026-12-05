@@ -115,6 +115,23 @@ create policy "ver cupons"
   to authenticated
   using(ativo);
 
+create or replace function public.validar_cupom(p_codigo text)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select c.percentual
+  from public.cupons as c
+  where c.codigo = pg_catalog.upper(pg_catalog.btrim(p_codigo))
+    and c.ativo
+  limit 1
+$$;
+
+revoke all on function public.validar_cupom(text) from public;
+grant execute on function public.validar_cupom(text) to anon, authenticated;
+
 drop policy if exists "ver produtos ativos" on produtos;
 create policy "ver produtos ativos"
   on produtos for select
