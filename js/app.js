@@ -180,11 +180,38 @@
       <div class="fg"><div class="fld"><label for="name">Nome</label><input id="name" name="nome" required></div><div class="fld"><label for="phone">Telefone</label><input id="phone" name="telefone" required></div><div class="fld full"><label for="email">E-mail</label><input id="email" name="email" type="email"></div><div class="fld full"><label for="subject">Assunto</label><select id="subject" name="assunto"><option>Orçamento de instalação</option><option>Manutenção ou conserto</option><option>Compra de aparelho</option><option>Outro assunto</option></select></div><div class="fld full"><label for="message">Mensagem</label><textarea id="message" name="mensagem" required></textarea></div></div>
       <button class="btn btn-p" type="submit">Enviar pelo WhatsApp</button></form></div></div>
       <aside><ul class="info"><li><span class="ci b">●</span><div><strong>WhatsApp</strong><small><a href="${waLink()}" target="_blank" rel="noopener">${DATA.phoneDisplay}</a></small></div></li><li><span class="ci">⌖</span><div><strong>Localização</strong><small>${DATA.address}<br>${DATA.city}</small></div></li><li><span class="ci m">✉</span><div><strong>E-mail</strong><small><a href="mailto:${DATA.email}">${DATA.email}</a></small></div></li><li><span class="ci">IG</span><div><strong>Instagram</strong><small><a href="${DATA.instagram}" target="_blank" rel="noopener">${DATA.instagramDisplay}</a></small></div></li><li><span class="ci m">◷</span><div><strong>Atendimento</strong><small>Seg a Sex, 8h às 18h</small></div></li></ul></aside></div>`;
-    document.getElementById("contactForm").addEventListener("submit", event => {
+    document.getElementById("contactForm").addEventListener("submit", async event => {
       event.preventDefault();
-      const form = new FormData(event.currentTarget);
+      const contactForm = event.currentTarget;
+      const form = new FormData(contactForm);
+      const submitButton = contactForm.querySelector('button[type="submit"]');
       const text = `Olá! Sou ${form.get("nome")}.\nTelefone: ${form.get("telefone")}\nAssunto: ${form.get("assunto")}\nMensagem: ${form.get("mensagem")}`;
-      window.open(waLink(text), "_blank", "noopener");
+      let whatsappWindow;
+      submitButton.disabled = true;
+      try {
+        whatsappWindow = window.open("about:blank", "_blank");
+        const {error} = await getSupabaseClient().from("mensagens").insert({
+          nome: form.get("nome").trim(),
+          email: form.get("email").trim() || null,
+          telefone: form.get("telefone").trim(),
+          assunto: form.get("assunto"),
+          mensagem: form.get("mensagem").trim()
+        });
+        if (error) throw error;
+        if (whatsappWindow) {
+          whatsappWindow.opener = null;
+          whatsappWindow.location.href = waLink(text);
+        } else {
+          window.location.assign(waLink(text));
+        }
+        toast("Solicitação registrada. Abrindo o WhatsApp.");
+      } catch (error) {
+        if (whatsappWindow) whatsappWindow.close();
+        console.warn("Não foi possível registrar a solicitação no Supabase:", error);
+        toast("Não foi possível registrar sua solicitação. Tente novamente.", true);
+      } finally {
+        submitButton.disabled = false;
+      }
     });
   }
 
@@ -253,11 +280,60 @@
     }
     const discount = subtotal * couponPercent / 100;
     app.innerHTML = `<form id="checkoutForm" class="cartgrid"><div class="card"><h2>Dados do cliente</h2><div class="fg"><div class="fld"><label>Nome completo</label><input name="nome" required></div><div class="fld"><label>Telefone</label><input name="telefone" required></div><div class="fld full"><label>E-mail</label><input name="email" type="email"></div><div class="fld"><label>CEP</label><input name="cep" required></div><div class="fld"><label>Cidade</label><input name="cidade" required></div><div class="fld full"><label>Endereço</label><input name="endereco" required></div><div class="fld full"><label>Observações</label><textarea name="observacao"></textarea></div></div><h3>Pagamento</h3><div class="pay"><label><input type="radio" name="pagamento" value="Pix" checked> Pix</label><label><input type="radio" name="pagamento" value="Cartão"> Cartão</label><label><input type="radio" name="pagamento" value="Dinheiro"> Dinheiro</label></div></div><aside class="card sum"><h2>Resumo</h2><dl><dt>Subtotal</dt><dd>${money(subtotal)}</dd></dl>${discount ? `<dl><dt>Desconto (${couponPercent}%)</dt><dd>−${money(discount)}</dd></dl>` : ""}<div class="tot"><span>Total</span><span>${money(subtotal-discount)}</span></div><button class="btn btn-p" type="submit">Confirmar pedido</button></aside></form>`;
-    document.getElementById("checkoutForm").addEventListener("submit", event => {
-      event.preventDefault(); const form = new FormData(event.currentTarget);
+    document.getElementById("checkoutForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const checkoutForm = event.currentTarget;
+      const form = new FormData(checkoutForm);
+      const submitButton = checkoutForm.querySelector('button[type="submit"]');
       const lines = cart.map(item => `• ${item.qty}x ${item.name} — ${money(item.price * item.qty)}`).join("\n");
       const text = `Olá! Gostaria de confirmar um pedido:\n${lines}\n\nNome: ${form.get("nome")}\nTelefone: ${form.get("telefone")}\nEndereço: ${form.get("endereco")}, ${form.get("cidade")} - CEP ${form.get("cep")}\nPagamento: ${form.get("pagamento")}\nTotal: ${money(subtotal-discount)}\nObservação: ${form.get("observacao") || "Nenhuma"}`;
-      setCart([]); localStorage.removeItem("arplus_coupon"); window.open(waLink(text), "_blank", "noopener"); toast("Pedido preparado para envio pelo WhatsApp!");
+      const customer = {
+        nome: form.get("nome").trim(),
+        telefone: form.get("telefone").trim(),
+        email: form.get("email").trim() || null
+      };
+      const address = {
+        endereco: form.get("endereco").trim(),
+        cidade: form.get("cidade").trim(),
+        cep: form.get("cep").trim()
+      };
+      let whatsappWindow;
+      submitButton.disabled = true;
+      try {
+        whatsappWindow = window.open("about:blank", "_blank");
+        const {error} = await getSupabaseClient().from("pedidos").insert({
+          itens: cart.map(item => ({
+            produto_id: item.id,
+            nome: item.name,
+            preco: Number(item.price),
+            quantidade: Number(item.qty)
+          })),
+          subtotal,
+          desconto: discount,
+          total: subtotal - discount,
+          cupom: couponCode || null,
+          pagamento: form.get("pagamento"),
+          cliente: customer,
+          endereco: address,
+          observacao: form.get("observacao").trim() || null
+        });
+        if (error) throw error;
+        setCart([]);
+        localStorage.removeItem("arplus_coupon");
+        if (whatsappWindow) {
+          whatsappWindow.opener = null;
+          whatsappWindow.location.href = waLink(text);
+        } else {
+          window.location.assign(waLink(text));
+        }
+        toast("Pedido registrado. Abrindo o WhatsApp.");
+      } catch (error) {
+        if (whatsappWindow) whatsappWindow.close();
+        console.warn("Não foi possível registrar o pedido no Supabase:", error);
+        toast("Não foi possível registrar o pedido. Tente novamente.", true);
+      } finally {
+        submitButton.disabled = false;
+      }
     });
   }
 
@@ -273,11 +349,49 @@
     dialog.querySelector(".x").addEventListener("click", () => dialog.close());
   }
 
-  function initReviews() {
+  async function initReviews() {
     const app = document.getElementById("app"); if (!app) return;
     app.innerHTML = `<div class="two"><div><h2>Avaliações de clientes</h2><div class="g2" id="reviewList"></div></div><div class="card"><h2>Deixe sua avaliação</h2><form id="reviewForm"><div class="fld"><label>Seu nome</label><input name="nome" required></div><div class="stars" aria-label="Nota"><input type="radio" id="s5" name="nota" value="5" checked><label for="s5">★</label><input type="radio" id="s4" name="nota" value="4"><label for="s4">★</label><input type="radio" id="s3" name="nota" value="3"><label for="s3">★</label><input type="radio" id="s2" name="nota" value="2"><label for="s2">★</label><input type="radio" id="s1" name="nota" value="1"><label for="s1">★</label></div><div class="fld"><label>Comentário</label><textarea name="texto" required minlength="3"></textarea></div><button class="btn btn-p" type="submit">Enviar avaliação</button></form></div></div>`;
-    const render = () => { const extra = JSON.parse(localStorage.getItem("arplus_reviews") || "[]"); document.getElementById("reviewList").innerHTML = [...DATA.reviews, ...extra].map(r => `<article class="card"><div class="st">${"★".repeat(Number(r.nota))}</div><p>“${r.texto}”</p><div class="who"><strong>${r.nome}</strong></div></article>`).join(""); };
-    render(); document.getElementById("reviewForm").addEventListener("submit", event => { event.preventDefault(); const form = new FormData(event.currentTarget); const extra = JSON.parse(localStorage.getItem("arplus_reviews") || "[]"); extra.unshift({nome:form.get("nome"), nota:Number(form.get("nota")), texto:form.get("texto")}); localStorage.setItem("arplus_reviews", JSON.stringify(extra)); event.currentTarget.reset(); render(); toast("Avaliação enviada!"); });
+    let savedReviews = [];
+    let submittedReviews = [];
+    try {
+      savedReviews = JSON.parse(localStorage.getItem("arplus_reviews") || "[]");
+    } catch (error) {
+      console.warn("Não foi possível ler avaliações salvas neste dispositivo:", error);
+    }
+    const render = () => {
+      document.getElementById("reviewList").innerHTML = [...DATA.reviews, ...submittedReviews, ...savedReviews].map(review => `<article class="card"><div class="st">${"★".repeat(Number(review.nota))}</div><p>“${review.texto}”</p><div class="who"><strong>${review.nome}</strong></div></article>`).join("");
+    };
+    try {
+      const {data, error} = await getSupabaseClient().from("avaliacoes").select("nome,nota,texto").eq("aprovada", true).order("criado_em", {ascending:false});
+      if (error) throw error;
+      submittedReviews = data || [];
+    } catch (error) {
+      console.warn("Não foi possível carregar avaliações do Supabase:", error);
+      toast("Não foi possível carregar as avaliações do servidor.", true);
+    }
+    render();
+    document.getElementById("reviewForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const reviewForm = event.currentTarget;
+      const submitButton = reviewForm.querySelector('button[type="submit"]');
+      const form = new FormData(reviewForm);
+      const review = {nome:form.get("nome").trim(), nota:Number(form.get("nota")), texto:form.get("texto").trim()};
+      submitButton.disabled = true;
+      try {
+        const {error} = await getSupabaseClient().from("avaliacoes").insert(review);
+        if (error) throw error;
+        submittedReviews.unshift(review);
+        reviewForm.reset();
+        render();
+        toast("Avaliação enviada para aprovação.");
+      } catch (error) {
+        console.warn("Não foi possível registrar a avaliação no Supabase:", error);
+        toast("Não foi possível enviar sua avaliação. Tente novamente.", true);
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
   }
 
   /* ===============================

@@ -67,6 +67,10 @@ create table if not exists trabalhos (
   criado_em timestamptz not null default now()
 );
 
+alter table avaliacoes alter column user_id drop not null;
+alter table pedidos alter column user_id drop not null;
+alter table mensagens alter column email drop not null;
+
 alter table avaliacoes enable row level security;
 alter table pedidos enable row level security;
 alter table mensagens enable row level security;
@@ -87,6 +91,13 @@ create policy "logado avalia"
   to authenticated
   with check(user_id = auth.uid() and aprovada = false);
 
+drop policy if exists "anon envia avaliacao" on avaliacoes;
+create policy "anon envia avaliacao"
+  on avaliacoes
+  for insert
+  to anon
+  with check(user_id is null and aprovada = false);
+
 drop policy if exists "ver meus pedidos" on pedidos;
 create policy "ver meus pedidos"
   on pedidos
@@ -100,6 +111,13 @@ create policy "logado pede"
   for insert
   to authenticated
   with check(user_id = auth.uid() and status = 'novo');
+
+drop policy if exists "anon cria pedido" on pedidos;
+create policy "anon cria pedido"
+  on pedidos
+  for insert
+  to anon
+  with check(user_id is null and status = 'novo');
 
 drop policy if exists "enviar mensagem" on mensagens;
 create policy "enviar mensagem"
@@ -144,9 +162,7 @@ create policy "ver trabalhos ativos"
 
 insert into cupons(codigo, percentual, ativo)
 values('ARPLUS10', 10, true)
-on conflict(codigo) do update
-set percentual = excluded.percentual,
-    ativo = excluded.ativo;
+on conflict(codigo) do nothing;
 
 insert into storage.buckets(id, name, public)
 values('arplus-media', 'arplus-media', true)
