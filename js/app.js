@@ -351,7 +351,7 @@
 
   async function initReviews() {
     const app = document.getElementById("app"); if (!app) return;
-    app.innerHTML = `<div class="two"><div><h2>Avaliações de clientes</h2><div class="g2" id="reviewList"></div></div><div class="card"><h2>Deixe sua avaliação</h2><form id="reviewForm"><div class="fld"><label>Seu nome</label><input name="nome" required></div><div class="stars" aria-label="Nota"><input type="radio" id="s5" name="nota" value="5" checked><label for="s5">★</label><input type="radio" id="s4" name="nota" value="4"><label for="s4">★</label><input type="radio" id="s3" name="nota" value="3"><label for="s3">★</label><input type="radio" id="s2" name="nota" value="2"><label for="s2">★</label><input type="radio" id="s1" name="nota" value="1"><label for="s1">★</label></div><div class="fld"><label>Comentário</label><textarea name="texto" required minlength="3"></textarea></div><button class="btn btn-p" type="submit">Enviar avaliação</button></form></div></div>`;
+    app.innerHTML = `<div class="two"><div><h2>Avaliações de clientes</h2><div class="g2" id="reviewList"></div></div><div class="card"><h2>Deixe sua avaliação</h2><form id="reviewForm"><div class="fld"><label>Seu nome</label><input name="nome" required maxlength="60"></div><div class="stars" aria-label="Nota"><input type="radio" id="s5" name="nota" value="5" checked><label for="s5">★</label><input type="radio" id="s4" name="nota" value="4"><label for="s4">★</label><input type="radio" id="s3" name="nota" value="3"><label for="s3">★</label><input type="radio" id="s2" name="nota" value="2"><label for="s2">★</label><input type="radio" id="s1" name="nota" value="1"><label for="s1">★</label></div><div class="fld"><label>Comentário</label><textarea name="texto" required minlength="3" maxlength="600"></textarea></div><button class="btn btn-p" type="submit">Enviar avaliação</button></form></div></div>`;
     let savedReviews = [];
     let submittedReviews = [];
     try {
@@ -377,14 +377,18 @@
       const submitButton = reviewForm.querySelector('button[type="submit"]');
       const form = new FormData(reviewForm);
       const review = {nome:form.get("nome").trim(), nota:Number(form.get("nota")), texto:form.get("texto").trim()};
+      if (!review.nome || review.nome.length > 60 || review.texto.length < 3 || review.texto.length > 600 || !Number.isInteger(review.nota) || review.nota < 1 || review.nota > 5) {
+        toast("Preencha seu nome, comentário e uma nota válida.", true);
+        return;
+      }
       submitButton.disabled = true;
       try {
-        const {error} = await getSupabaseClient().from("avaliacoes").insert(review);
+        const {error} = await getSupabaseClient().from("avaliacoes").insert({...review, aprovada:true});
         if (error) throw error;
         submittedReviews.unshift(review);
         reviewForm.reset();
         render();
-        toast("Avaliação enviada para aprovação.");
+        toast("Avaliação publicada.");
       } catch (error) {
         console.warn("Não foi possível registrar a avaliação no Supabase:", error);
         toast("Não foi possível enviar sua avaliação. Tente novamente.", true);

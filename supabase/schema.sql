@@ -7,7 +7,7 @@ create table if not exists avaliacoes (
   nome text not null check(char_length(nome) between 1 and 60),
   nota int not null check(nota between 1 and 5),
   texto text not null check(char_length(texto) between 3 and 600),
-  aprovada boolean not null default false,
+  aprovada boolean not null default true,
   criado_em timestamptz not null default now()
 );
 
@@ -68,6 +68,7 @@ create table if not exists trabalhos (
 );
 
 alter table avaliacoes alter column user_id drop not null;
+alter table avaliacoes alter column aprovada set default true;
 alter table pedidos alter column user_id drop not null;
 alter table mensagens alter column email drop not null;
 
@@ -89,14 +90,14 @@ create policy "logado avalia"
   on avaliacoes
   for insert
   to authenticated
-  with check(user_id = auth.uid() and aprovada = false);
+  with check(user_id = auth.uid() and aprovada = true);
 
 drop policy if exists "anon envia avaliacao" on avaliacoes;
 create policy "anon envia avaliacao"
   on avaliacoes
   for insert
   to anon
-  with check(user_id is null and aprovada = false);
+  with check(user_id is null and aprovada = true);
 
 drop policy if exists "ver meus pedidos" on pedidos;
 create policy "ver meus pedidos"
@@ -173,5 +174,4 @@ create policy "ver arquivos publicos"
   on storage.objects for select
   using(bucket_id = 'arplus-media');
 
--- Para aprovar uma avaliação:
--- Table Editor > avaliacoes > marque a coluna aprovada.
+-- Novas avaliações são publicadas automaticamente (aprovada = true).
