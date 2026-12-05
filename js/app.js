@@ -196,6 +196,7 @@
       if (!cart.length) { app.innerHTML = `<div class="card c"><h2>Seu carrinho está vazio</h2><p class="mut">Escolha um aparelho na loja.</p><div class="acts"><a class="btn btn-p" href="produtos.html">Ver produtos</a></div></div>`; return; }
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       app.innerHTML = `<div class="cartgrid"><div id="cartRows">${cart.map(item => `<article class="row" data-id="${item.id}"><div class="pimg"><div class="ph">AR PLUS</div></div><div><h3>${item.name}</h3><p class="mut">${money(item.price)}</p></div><strong>${money(item.price * item.qty)}</strong><div class="qty"><button type="button" data-action="minus" aria-label="Diminuir">−</button><span>${item.qty}</span><button type="button" data-action="plus" aria-label="Aumentar">+</button></div><button class="ib" type="button" data-action="remove" aria-label="Remover">×</button></article>`).join("")}</div><aside class="card sum"><h2>Resumo</h2><dl><dt>Subtotal</dt><dd>${money(subtotal)}</dd></dl><div class="tot"><span>Total</span> <span>${money(subtotal)}</span></div><div class="cup"><input id="coupon" placeholder="Cupom"><button class="btn btn-o sm" id="applyCoupon" type="button">Aplicar</button></div><a class="btn btn-p" href="checkout.html">Finalizar pedido</a></aside></div>`;
+      document.getElementById("coupon").value = localStorage.getItem("arplus_coupon") || "";
       app.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click", () => {
         const row = button.closest(".row"); const id = row.dataset.id; const current = getCart(); const item = current.find(p => p.id === id); if (!item) return;
         if (button.dataset.action === "plus") item.qty++;
@@ -205,7 +206,12 @@
       }));
       document.getElementById("applyCoupon").addEventListener("click", async event => {
         const code = document.getElementById("coupon").value.trim().toUpperCase();
-        if (!code) { toast("Informe um cupom.", true); return; }
+        if (!code) {
+          localStorage.removeItem("arplus_coupon");
+          toast("Informe um cupom.", true);
+          return;
+        }
+        localStorage.removeItem("arplus_coupon");
         const button = event.currentTarget;
         button.disabled = true;
         try {
