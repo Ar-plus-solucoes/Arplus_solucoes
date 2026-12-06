@@ -79,25 +79,23 @@ alter table cupons enable row level security;
 alter table produtos enable row level security;
 alter table trabalhos enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select, insert on table avaliacoes to anon, authenticated;
+
 drop policy if exists "ver aprovadas" on avaliacoes;
 create policy "ver aprovadas"
   on avaliacoes
   for select
   using(aprovada);
 
+drop policy if exists "qualquer pessoa avalia" on avaliacoes;
 drop policy if exists "logado avalia" on avaliacoes;
-create policy "logado avalia"
-  on avaliacoes
-  for insert
-  to authenticated
-  with check(user_id = auth.uid() and aprovada = true);
-
 drop policy if exists "anon envia avaliacao" on avaliacoes;
-create policy "anon envia avaliacao"
+create policy "qualquer pessoa avalia"
   on avaliacoes
   for insert
-  to anon
-  with check(user_id is null and aprovada = true);
+  to anon, authenticated
+  with check(aprovada = true);
 
 drop policy if exists "ver meus pedidos" on pedidos;
 create policy "ver meus pedidos"

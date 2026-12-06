@@ -383,7 +383,7 @@
       }
       submitButton.disabled = true;
       try {
-        const {error} = await getSupabaseClient().from("avaliacoes").insert({...review, aprovada:true});
+        const {error} = await getSupabaseClient().from("avaliacoes").insert({...review, user_id:null, aprovada:true});
         if (error) throw error;
         submittedReviews.unshift(review);
         reviewForm.reset();
