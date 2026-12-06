@@ -16,7 +16,6 @@
     city: "Cosmópolis/SP",
     products: [], services: [], reviews: [], works: []
   };
-  const money = value => new Intl.NumberFormat("pt-BR", {style:"currency", currency:"BRL"}).format(value);
   const page = document.body.dataset.page || "home";
   let supabaseClient;
 
@@ -26,17 +25,6 @@
     }
     if (!supabaseClient) supabaseClient = window.supabase.createClient(CFG.url, CFG.key);
     return supabaseClient;
-  }
-
-  async function getCouponPercent(code) {
-    const {data, error} = await getSupabaseClient().rpc("validar_cupom", {p_codigo:code});
-    if (error) throw error;
-    if (data === null) return null;
-    const percent = Number(data);
-    if (!Number.isInteger(percent) || percent < 1 || percent > 100) {
-      throw new Error("O Supabase retornou um percentual de cupom inválido.");
-    }
-    return percent;
   }
 
   function imageMarkup(src, alt, placeholder) {
@@ -52,7 +40,17 @@
     return `<div class="ph"><strong>AR PLUS</strong></div>`;
   }
 
-  const getCart = () => { try { return JSON.parse(localStorage.getItem("arplus_cart") || "[]"); } catch (_) { return []; } };
+  const getCart = () => {
+    try {
+      const cart = JSON.parse(localStorage.getItem("arplus_cart") || "[]");
+      if (!Array.isArray(cart)) return [];
+      const cleanCart = cart.map(item => ({id:item.id, name:item.name, qty:Number(item.qty) || 1}));
+      if (cart.some(item => item && Object.prototype.hasOwnProperty.call(item, "price"))) {
+        localStorage.setItem("arplus_cart", JSON.stringify(cleanCart));
+      }
+      return cleanCart;
+    } catch (_) { return []; }
+  };
   const setCart = cart => { localStorage.setItem("arplus_cart", JSON.stringify(cart)); updateCartBadge(); };
   const cartCount = () => getCart().reduce((sum, item) => sum + Number(item.qty || 1), 0);
 
@@ -112,16 +110,15 @@
     const cart = getCart();
     const found = cart.find(item => item.id === product.id);
     if (found) found.qty = Number(found.qty || 1) + 1;
-    else cart.push({id:product.id, name:product.name, price:product.price, qty:1});
-    setCart(cart); toast(`${product.name} foi adicionado ao carrinho.`);
+    else cart.push({id:product.id, name:product.name, qty:1});
+    setCart(cart); toast(`${product.name} foi adicionado ao orçamento.`);
   }
 
   function productCard(product) {
     return `<article class="card pc rv">
       <div class="pimg">${imageMarkup(product.image, product.name, product.brand)}</div>
       <h3>${product.name}</h3><p class="mut">${product.description}</p>
-      <div class="price">${money(product.price)}</div>
-      <div class="acts"><button class="btn btn-p sm add-cart" type="button" data-id="${product.id}">Adicionar ao carrinho</button></div>
+      <div class="acts"><button class="btn btn-p sm add-cart" type="button" data-id="${product.id}">Adicionar ao orçamento</button></div>
     </article>`;
   }
 
@@ -154,7 +151,7 @@
   function initProducts() {
     const app = document.getElementById("app");
     if (!app) return;
-    app.innerHTML = `<div class="bar"><input id="searchProduct" type="search" placeholder="Buscar produto ou serviço..." aria-label="Buscar produtos"><select id="brandFilter" aria-label="Filtrar por marca"><option value="">Todas as marcas</option><option>Fujitsu</option><option>Samsung</option><option>LG</option></select><select id="btuFilter" aria-label="Filtrar por capacidade"><option value="">Todas as capacidades</option><option value="9000">Até 9.000 BTUs</option><option value="12000">12.000 BTUs</option><option value="18000">18.000 BTUs</option><option value="24000">24.000 BTUs ou mais</option></select></div><div class="g3" id="productGrid"></div><section class="sec" id="servicos"><div class="head"><p class="eyebrow">Serviços</p><h2>Instalação, manutenção e limpeza</h2><p class="lead">Escolha o serviço necessário e peça seu orçamento.</p></div><div class="g3">${DATA.services.map(service => `<article class="card rv"><span class="ci b">${service.icon}</span><h3>${service.title}</h3><p class="mut">${service.text}</p><a class="btn btn-p sm" href="contato.html">Pedir orçamento</a></article>`).join("")}</div></section>`;
+    app.innerHTML = `<div class="bar"><input id="searchProduct" type="search" placeholder="Buscar produtos..." aria-label="Buscar produtos"><select id="brandFilter" aria-label="Filtrar por marca"><option value="">Todas as marcas</option><option>Fujitsu</option><option>Samsung</option><option>LG</option></select><select id="btuFilter" aria-label="Filtrar por capacidade"><option value="">Todas as capacidades</option><option value="9000">Até 9.000 BTUs</option><option value="12000">12.000 BTUs</option><option value="18000">18.000 BTUs</option><option value="24000">24.000 BTUs ou mais</option></select></div><div class="g3" id="productGrid"></div>`;
 
     const grid = document.getElementById("productGrid");
     const render = () => {
@@ -170,7 +167,7 @@
   }
 
   function initServices() {
-    window.location.replace("produtos.html#servicos");
+    window.location.replace("trabalhos.html#servicos");
   }
 
   function initContact() {
@@ -220,10 +217,8 @@
     if (!app) return;
     const render = () => {
       const cart = getCart();
-      if (!cart.length) { app.innerHTML = `<div class="card c"><h2>Seu carrinho está vazio</h2><p class="mut">Escolha um aparelho na loja.</p><div class="acts"><a class="btn btn-p" href="produtos.html">Ver produtos</a></div></div>`; return; }
-      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      app.innerHTML = `<div class="cartgrid"><div id="cartRows">${cart.map(item => `<article class="row" data-id="${item.id}"><div class="pimg"><div class="ph">AR PLUS</div></div><div><h3>${item.name}</h3><p class="mut">${money(item.price)}</p></div><strong>${money(item.price * item.qty)}</strong><div class="qty"><button type="button" data-action="minus" aria-label="Diminuir">−</button><span>${item.qty}</span><button type="button" data-action="plus" aria-label="Aumentar">+</button></div><button class="ib" type="button" data-action="remove" aria-label="Remover">×</button></article>`).join("")}</div><aside class="card sum"><h2>Resumo</h2><dl><dt>Subtotal</dt><dd>${money(subtotal)}</dd></dl><div class="tot"><span>Total</span> <span>${money(subtotal)}</span></div><div class="cup"><input id="coupon" placeholder="Cupom"><button class="btn btn-o sm" id="applyCoupon" type="button">Aplicar</button></div><a class="btn btn-p" href="checkout.html">Finalizar pedido</a></aside></div>`;
-      document.getElementById("coupon").value = localStorage.getItem("arplus_coupon") || "";
+      if (!cart.length) { app.innerHTML = `<div class="card c"><h2>Sua lista de orçamento está vazia</h2><p class="mut">Escolha um aparelho na loja.</p><div class="acts"><a class="btn btn-p" href="produtos.html">Ver produtos</a></div></div>`; return; }
+      app.innerHTML = `<div class="cartgrid"><div id="cartRows">${cart.map(item => `<article class="row" data-id="${item.id}"><div class="pimg"><div class="ph">AR PLUS</div></div><div><h3>${item.name}</h3><p class="mut">Quantidade: ${item.qty || 1}</p></div><div class="qty"><button type="button" data-action="minus" aria-label="Diminuir">−</button><span>${item.qty || 1}</span><button type="button" data-action="plus" aria-label="Aumentar">+</button></div><button class="ib" type="button" data-action="remove" aria-label="Remover">×</button></article>`).join("")}</div><aside class="card sum"><h2>Solicite seu orçamento</h2><p class="mut">A equipe informará os valores após analisar seu pedido.</p><a class="btn btn-p" href="checkout.html">Continuar</a></aside></div>`;
       app.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click", () => {
         const row = button.closest(".row"); const id = row.dataset.id; const current = getCart(); const item = current.find(p => p.id === id); if (!item) return;
         if (button.dataset.action === "plus") item.qty++;
@@ -231,62 +226,23 @@
         if (button.dataset.action === "remove") current.splice(current.indexOf(item), 1);
         setCart(current); render();
       }));
-      document.getElementById("applyCoupon").addEventListener("click", async event => {
-        const code = document.getElementById("coupon").value.trim().toUpperCase();
-        if (!code) {
-          localStorage.removeItem("arplus_coupon");
-          toast("Informe um cupom.", true);
-          return;
-        }
-        localStorage.removeItem("arplus_coupon");
-        const button = event.currentTarget;
-        button.disabled = true;
-        try {
-          const percent = await getCouponPercent(code);
-          if (percent === null) { toast("Cupom inválido ou inativo.", true); return; }
-          localStorage.setItem("arplus_coupon", code);
-          toast(`Cupom aplicado: ${percent}% de desconto!`);
-        } catch (error) {
-          console.warn("Não foi possível validar o cupom no Supabase:", error);
-          toast("Não foi possível validar o cupom. Tente novamente.", true);
-        } finally {
-          button.disabled = false;
-        }
-      });
     };
     render();
   }
 
-  async function initCheckout() {
+  function initCheckout() {
     const app = document.getElementById("app");
     if (!app) return;
     const cart = getCart();
-    if (!cart.length) { app.innerHTML = `<div class="card c"><h2>Não há itens no pedido</h2><a class="btn btn-p" href="produtos.html">Escolher produtos</a></div>`; return; }
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    let couponPercent = 0;
-    const couponCode = localStorage.getItem("arplus_coupon");
-    if (couponCode) {
-      try {
-        couponPercent = await getCouponPercent(couponCode) || 0;
-        if (!couponPercent) {
-          localStorage.removeItem("arplus_coupon");
-          toast("O cupom não existe ou está inativo.", true);
-        }
-      } catch (error) {
-        console.warn("Não foi possível validar o cupom no Supabase:", error);
-        localStorage.removeItem("arplus_coupon");
-        toast("Não foi possível validar o cupom. O pedido seguirá sem desconto.", true);
-      }
-    }
-    const discount = subtotal * couponPercent / 100;
-    app.innerHTML = `<form id="checkoutForm" class="cartgrid"><div class="card"><h2>Dados do cliente</h2><div class="fg"><div class="fld"><label>Nome completo</label><input name="nome" required></div><div class="fld"><label>Telefone</label><input name="telefone" required></div><div class="fld full"><label>E-mail</label><input name="email" type="email"></div><div class="fld"><label>CEP</label><input name="cep" required></div><div class="fld"><label>Cidade</label><input name="cidade" required></div><div class="fld full"><label>Endereço</label><input name="endereco" required></div><div class="fld full"><label>Observações</label><textarea name="observacao"></textarea></div></div><h3>Pagamento</h3><div class="pay"><label><input type="radio" name="pagamento" value="Pix" checked> Pix</label><label><input type="radio" name="pagamento" value="Cartão"> Cartão</label><label><input type="radio" name="pagamento" value="Dinheiro"> Dinheiro</label></div></div><aside class="card sum"><h2>Resumo</h2><dl><dt>Subtotal</dt><dd>${money(subtotal)}</dd></dl>${discount ? `<dl><dt>Desconto (${couponPercent}%)</dt><dd>−${money(discount)}</dd></dl>` : ""}<div class="tot"><span>Total</span><span>${money(subtotal-discount)}</span></div><button class="btn btn-p" type="submit">Confirmar pedido</button></aside></form>`;
+    if (!cart.length) { app.innerHTML = `<div class="card c"><h2>Não há itens no orçamento</h2><a class="btn btn-p" href="produtos.html">Escolher produtos</a></div>`; return; }
+    app.innerHTML = `<form id="checkoutForm" class="cartgrid"><div class="card"><h2>Seus dados</h2><div class="fg"><div class="fld"><label>Nome completo</label><input name="nome" required></div><div class="fld"><label>Telefone</label><input name="telefone" required></div><div class="fld full"><label>E-mail</label><input name="email" type="email"></div><div class="fld"><label>CEP</label><input name="cep" required></div><div class="fld"><label>Cidade</label><input name="cidade" required></div><div class="fld full"><label>Endereço</label><input name="endereco" required></div><div class="fld full"><label>Observações</label><textarea name="observacao"></textarea></div></div></div><aside class="card sum"><h2>Itens do orçamento</h2><ul>${cart.map(item => `<li>${item.qty || 1}x ${item.name}</li>`).join("")}</ul><button class="btn btn-p" type="submit">Solicitar orçamento</button></aside></form>`;
     document.getElementById("checkoutForm").addEventListener("submit", async event => {
       event.preventDefault();
       const checkoutForm = event.currentTarget;
       const form = new FormData(checkoutForm);
       const submitButton = checkoutForm.querySelector('button[type="submit"]');
-      const lines = cart.map(item => `• ${item.qty}x ${item.name} — ${money(item.price * item.qty)}`).join("\n");
-      const text = `Olá! Gostaria de confirmar um pedido:\n${lines}\n\nNome: ${form.get("nome")}\nTelefone: ${form.get("telefone")}\nEndereço: ${form.get("endereco")}, ${form.get("cidade")} - CEP ${form.get("cep")}\nPagamento: ${form.get("pagamento")}\nTotal: ${money(subtotal-discount)}\nObservação: ${form.get("observacao") || "Nenhuma"}`;
+      const lines = cart.map(item => `• ${item.qty || 1}x ${item.name}`).join("\n");
+      const text = `Olá! Gostaria de solicitar um orçamento:\n${lines}\n\nNome: ${form.get("nome")}\nTelefone: ${form.get("telefone")}\nEndereço: ${form.get("endereco")}, ${form.get("cidade")} - CEP ${form.get("cep")}\nObservação: ${form.get("observacao") || "Nenhuma"}`;
       const customer = {
         nome: form.get("nome").trim(),
         telefone: form.get("telefone").trim(),
@@ -305,28 +261,21 @@
           itens: cart.map(item => ({
             produto_id: item.id,
             nome: item.name,
-            preco: Number(item.price),
             quantidade: Number(item.qty)
           })),
-          subtotal,
-          desconto: discount,
-          total: subtotal - discount,
-          cupom: couponCode || null,
-          pagamento: form.get("pagamento"),
           cliente: customer,
           endereco: address,
           observacao: form.get("observacao").trim() || null
         });
         if (error) throw error;
         setCart([]);
-        localStorage.removeItem("arplus_coupon");
         if (whatsappWindow) {
           whatsappWindow.opener = null;
           whatsappWindow.location.href = waLink(text);
         } else {
           window.location.assign(waLink(text));
         }
-        toast("Pedido registrado. Abrindo o WhatsApp.");
+        toast("Solicitação registrada. Abrindo o WhatsApp.");
       } catch (error) {
         if (whatsappWindow) whatsappWindow.close();
         console.warn("Não foi possível registrar o pedido no Supabase:", error);
@@ -339,7 +288,7 @@
 
   function initWorks() {
     const app = document.getElementById("app"); if (!app) return;
-    app.innerHTML = `<div class="g3 gal">${DATA.works.map((work, index) => `<figure data-index="${index}"><div class="pimg">${workMarkup(work)}</div><figcaption>${work.title}</figcaption></figure>`).join("")}</div><dialog id="mediaDialog"><button class="ib x" type="button" aria-label="Fechar">×</button><div id="dialogMedia"></div></dialog>`;
+    app.innerHTML = `<div class="g3 gal">${DATA.works.map((work, index) => `<figure data-index="${index}"><div class="pimg">${workMarkup(work)}</div><figcaption>${work.title}</figcaption></figure>`).join("")}</div><section class="sec alt" id="servicos"><div class="head"><p class="eyebrow">Serviços</p><h2>Instalação, manutenção e limpeza</h2><p class="lead">Escolha o serviço necessário e peça seu orçamento.</p></div><div class="g3">${DATA.services.map(service => `<article class="card rv"><span class="ci b">${service.icon}</span><h3>${service.title}</h3><p class="mut">${service.text}</p><a class="btn btn-p sm" href="contato.html">Pedir orçamento</a></article>`).join("")}</div></section><dialog id="mediaDialog"><button class="ib x" type="button" aria-label="Fechar">×</button><div id="dialogMedia"></div></dialog>`;
     const dialog = document.getElementById("mediaDialog");
     app.querySelectorAll("figure").forEach(figure => figure.addEventListener("click", () => {
       const work = DATA.works[Number(figure.dataset.index)];
@@ -426,7 +375,7 @@
 
       const productsResult = await client
         .from("produtos")
-        .select("*")
+        .select("id,nome,marca,btu,tipo,descricao,image_url,ativo,criado_em")
         .eq("ativo", true)
         .order("criado_em", {ascending:false});
 
@@ -436,7 +385,6 @@
           name: item.nome,
           brand: item.marca,
           btu: Number(item.btu || 0),
-          price: Number(item.preco || 0),
           type: item.tipo || "",
           image: item.image_url || "",
           description: item.descricao || ""

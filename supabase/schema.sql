@@ -15,11 +15,6 @@ create table if not exists pedidos (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   itens jsonb not null,
-  subtotal numeric(10,2) not null,
-  desconto numeric(10,2) not null default 0,
-  total numeric(10,2) not null,
-  cupom text,
-  pagamento text not null,
   cliente jsonb not null,
   endereco jsonb not null,
   observacao text,
@@ -49,7 +44,6 @@ create table if not exists produtos (
   nome text not null,
   marca text not null,
   btu int,
-  preco numeric(10,2) not null,
   tipo text,
   descricao text,
   image_url text,
@@ -71,6 +65,25 @@ alter table avaliacoes alter column user_id drop not null;
 alter table avaliacoes alter column aprovada set default true;
 alter table pedidos alter column user_id drop not null;
 alter table mensagens alter column email drop not null;
+
+-- Remove valores monetários existentes dos produtos e pedidos.
+update public.pedidos
+set itens = (
+  select coalesce(jsonb_agg(item - 'preco' - 'price' order by ordinality), '[]'::jsonb)
+  from jsonb_array_elements(public.pedidos.itens) with ordinality as line(item, ordinality)
+)
+where exists (
+  select 1
+  from jsonb_array_elements(public.pedidos.itens) as line(item)
+  where item ? 'preco' or item ? 'price'
+);
+alter table public.pedidos
+  drop column if exists subtotal,
+  drop column if exists desconto,
+  drop column if exists total,
+  drop column if exists cupom,
+  drop column if exists pagamento;
+alter table public.produtos drop column if exists preco;
 
 alter table avaliacoes enable row level security;
 alter table pedidos enable row level security;
@@ -173,3 +186,43 @@ create policy "ver arquivos publicos"
   using(bucket_id = 'arplus-media');
 
 -- Novas avaliações são publicadas automaticamente (aprovada = true).
+
+-- Acesso administrativo
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users on delete cascade
+);
+alter table public.admins enable row level security;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid())
+$$;
+
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to authenticated;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['produtos','trabalhos','cupons','pedidos','mensagens','avaliacoes'] loop
+    execute format('drop policy if exists "admin total" on public.%I', t);
+    execute format('create policy "admin total" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+  end loop;
+end $$;
+
+drop policy if exists "admin gerencia arquivos" on storage.objects;
+create policy "admin gerencia arquivos"
+  on storage.objects for all to authenticated
+  using (bucket_id = 'arplus-media' and public.is_admin())
+  with check (bucket_id = 'arplus-media' and public.is_admin());
+
+-- Cadastre seu usuário como admin, substituindo o e-mail abaixo.
+insert into public.admins(user_id)
+select id from auth.users where email = 'SEU_EMAIL_AQUI'
+on conflict do nothing;

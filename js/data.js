@@ -11,12 +11,12 @@ window.ARPLUS_DATA = {
 
   /* Produtos */
   products: [
-    {id:"fujitsu-9000", name:"Fujitsu Hi-Wall 9.000 BTUs", brand:"Fujitsu", btu:9000, price:1899, type:"Inverter", image:"", description:"Ideal para ambientes de até 12 m², com operação silenciosa."},
-    {id:"samsung-12000", name:"Samsung WindFree 12.000 BTUs", brand:"Samsung", btu:12000, price:2499, type:"Inverter", image:"", description:"Conforto e distribuição uniforme do ar para até 18 m²."},
-    {id:"lg-18000", name:"LG Dual Inverter 18.000 BTUs", brand:"LG", btu:18000, price:3299, type:"Inverter", image:"", description:"Potência eficiente para salas e ambientes maiores."},
-    {id:"fujitsu-24000", name:"Fujitsu High Wall 24.000 BTUs", brand:"Fujitsu", btu:24000, price:4299, type:"Inverter", image:"", description:"Climatização para ambientes amplos de até 35 m²."},
-    {id:"samsung-9000", name:"Samsung Digital Inverter 9.000 BTUs", brand:"Samsung", btu:9000, price:1999, type:"Inverter", image:"", description:"Economia de energia e controle fácil do conforto."},
-    {id:"lg-30000", name:"LG Dual 30.000 BTUs", brand:"LG", btu:30000, price:5899, type:"Inverter", image:"", description:"Alta capacidade para grandes ambientes comerciais."}
+    {id:"fujitsu-9000", name:"Fujitsu Hi-Wall 9.000 BTUs", brand:"Fujitsu", btu:9000, type:"Inverter", image:"", description:"Ideal para ambientes de até 12 m², com operação silenciosa."},
+    {id:"samsung-12000", name:"Samsung WindFree 12.000 BTUs", brand:"Samsung", btu:12000, type:"Inverter", image:"", description:"Conforto e distribuição uniforme do ar para até 18 m²."},
+    {id:"lg-18000", name:"LG Dual Inverter 18.000 BTUs", brand:"LG", btu:18000, type:"Inverter", image:"", description:"Potência eficiente para salas e ambientes maiores."},
+    {id:"fujitsu-24000", name:"Fujitsu High Wall 24.000 BTUs", brand:"Fujitsu", btu:24000, type:"Inverter", image:"", description:"Climatização para ambientes amplos de até 35 m²."},
+    {id:"samsung-9000", name:"Samsung Digital Inverter 9.000 BTUs", brand:"Samsung", btu:9000, type:"Inverter", image:"", description:"Economia de energia e controle fácil do conforto."},
+    {id:"lg-30000", name:"LG Dual 30.000 BTUs", brand:"LG", btu:30000, type:"Inverter", image:"", description:"Alta capacidade para grandes ambientes comerciais."}
   ],
 
   /* Serviços */
