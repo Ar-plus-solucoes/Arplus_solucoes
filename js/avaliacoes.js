@@ -12,7 +12,7 @@
 
   if (!palco || !pontos || !form || !status || !textoCampo || !contador || !carrossel) return;
 
-  const INTERVALO = 5000;
+  const INTERVALO = 10000;
   const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let avaliacoes = [];
   let atual = 0;
