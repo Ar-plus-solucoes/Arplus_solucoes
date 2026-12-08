@@ -1245,10 +1245,6 @@ html:not([data-theme="dark"]) .rv-campo textarea {
   background: #fff;
 }
 
-html:not([data-theme="dark"]) .rv-estrelas label {
-  color: #c6d3e6;
-}
-
 html[data-theme="dark"] .rv-sec {
   --rv-bg: #101827;
   --rv-card: #1b2a3c;
@@ -1452,7 +1448,7 @@ html[data-theme="dark"] .rv-campo textarea {
 .rv-form-box > p { color: var(--rv-mut); margin-bottom: 24px; }
 
 .rv-campo { display: grid; gap: 6px; margin-bottom: 18px; }
-.rv-campo label, .rv-legenda { font-weight: 600; font-size: .9rem; color: var(--rv-texto); }
+.rv-campo label { font-weight: 600; font-size: .9rem; color: var(--rv-texto); }
 
 .rv-campo input,
 .rv-campo textarea {
@@ -1468,30 +1464,6 @@ html[data-theme="dark"] .rv-campo textarea {
 .rv-campo textarea { min-height: 120px; resize: vertical; }
 .rv-campo input:focus, .rv-campo textarea:focus { outline: 2px solid var(--rv-acento); outline-offset: 1px; }
 .rv-contador { font-size: .78rem; color: var(--rv-mut); text-align: right; }
-
-.rv-estrelas { border: 0; margin-bottom: 18px; }
-
-.rv-estrelas-linha {
-  display: inline-flex;
-  flex-direction: row-reverse;
-  gap: 4px;
-  margin-top: 6px;
-}
-
-.rv-estrelas input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-
-.rv-estrelas label {
-  font-size: 2rem;
-  line-height: 1;
-  color: rgba(255, 255, 255, .2);
-  cursor: pointer;
-  transition: color .15s;
-}
-
-.rv-estrelas input:checked ~ label,
-.rv-estrelas label:hover,
-.rv-estrelas label:hover ~ label { color: #f5b942; }
-.rv-estrelas input:focus-visible + label { outline: 2px solid var(--rv-acento); border-radius: 4px; }
 
 .rv-enviar {
   width: 100%;
