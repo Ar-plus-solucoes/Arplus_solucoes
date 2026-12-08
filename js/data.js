@@ -29,9 +29,9 @@ window.ARPLUS_DATA = {
 
   /* Avaliações */
   reviews: [
-    {nome:"Carla Mendes", nota:5, texto:"Instalaram um split na sala com a tubulação toda embutida na parede, sem canaleta aparente. Fizeram em uma manhã, tudo organizado e com acabamento impecável."},
-    {nome:"Rafael Souza", nota:5, texto:"Antes de começar, o técnico explicou onde ficaria cada unidade e por quê. Forraram os móveis, aspiraram o pó do furo e deixaram o quarto mais limpo do que estava."},
-    {nome:"Mariana Lima", nota:5, texto:"Comprei o aparelho com eles e a instalação foi feita dois dias depois. Já testaram na hora, mostraram a temperatura na saída de ar e está funcionando perfeitamente até hoje."}
+    {nome:"Carla Mendes", nota:5, texto:"Instalaram um split na sala com a tubulação toda embutida na parede, sem canaleta aparente. Fizeram em uma manhã, tudo organizado e com acabamento impecável.", criado_em:"2026-11-18T10:00:00.000Z"},
+    {nome:"Rafael Souza", nota:5, texto:"Antes de começar, o técnico explicou onde ficaria cada unidade e por quê. Forraram os móveis, aspiraram o pó do furo e deixaram o quarto mais limpo do que estava.", criado_em:"2026-10-29T14:30:00.000Z"},
+    {nome:"Mariana Lima", nota:5, texto:"Comprei o aparelho com eles e a instalação foi feita dois dias depois. Já testaram na hora, mostraram a temperatura na saída de ar e está funcionando perfeitamente até hoje.", criado_em:"2026-09-12T09:15:00.000Z"}
   ],
 
   /* Trabalhos */

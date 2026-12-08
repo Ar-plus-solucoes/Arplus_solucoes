@@ -23,15 +23,49 @@
   </header>
 
   <main>
-    <section class="sec alt pt">
+    <section class="rv-sec">
       <div class="w">
-        <p class="eyebrow">Avaliações</p>
-        <h1>Quem já contratou, recomenda</h1>
-        <p class="lead">Veja os comentários e deixe a sua avaliação.</p>
+        <h1 class="rv-titulo">O que nossos clientes dizem</h1>
+        <p class="rv-sub">Quem já contratou a Ar Plus, recomenda.</p>
+
+        <div class="rv-carrossel" aria-roledescription="carrossel" aria-label="Avaliações de clientes">
+          <button class="rv-seta" id="rvAnt" type="button" aria-label="Avaliação anterior">‹</button>
+          <div class="rv-palco" id="rvPalco" aria-live="polite"></div>
+          <button class="rv-seta" id="rvProx" type="button" aria-label="Próxima avaliação">›</button>
+        </div>
+        <div class="rv-pontos" id="rvPontos"></div>
+
+        <div class="rv-form-box">
+          <h2>Deixe sua avaliação</h2>
+          <p>Conte como foi o atendimento. Sua opinião aparece no carrossel acima.</p>
+          <form id="rvForm" novalidate>
+            <div class="rv-campo">
+              <label for="rvNome">Seu nome</label>
+              <input id="rvNome" name="nome" required maxlength="60" autocomplete="name">
+            </div>
+
+            <fieldset class="rv-estrelas">
+              <legend class="rv-legenda">Sua nota</legend>
+              <div class="rv-estrelas-linha">
+                <input type="radio" id="rvS5" name="nota" value="5" checked><label for="rvS5" title="5 estrelas">★</label>
+                <input type="radio" id="rvS4" name="nota" value="4"><label for="rvS4" title="4 estrelas">★</label>
+                <input type="radio" id="rvS3" name="nota" value="3"><label for="rvS3" title="3 estrelas">★</label>
+                <input type="radio" id="rvS2" name="nota" value="2"><label for="rvS2" title="2 estrelas">★</label>
+                <input type="radio" id="rvS1" name="nota" value="1"><label for="rvS1" title="1 estrela">★</label>
+              </div>
+            </fieldset>
+
+            <div class="rv-campo">
+              <label for="rvTexto">Comentário</label>
+              <textarea id="rvTexto" name="texto" required minlength="3" maxlength="600"></textarea>
+              <span class="rv-contador" id="rvContador">0/600</span>
+            </div>
+
+            <button class="rv-enviar" type="submit">Enviar avaliação</button>
+            <p class="rv-status" id="rvStatus" role="status"></p>
+          </form>
+        </div>
       </div>
-    </section>
-    <section class="sec">
-      <div class="w" id="app"></div>
     </section>
   </main>
 
@@ -70,6 +104,7 @@
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/avaliacoes.js"></script>
 </body>
 
 </html>
