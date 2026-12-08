@@ -29,9 +29,9 @@ window.ARPLUS_DATA = {
 
   /* Avaliações */
   reviews: [
-    {nome:"Carla Mendes", nota:5, texto:"Excelente atendimento e instalação muito bem feita. Serviço rápido e organizado."},
-    {nome:"Rafael Souza", nota:5, texto:"Equipe atenciosa, explicou tudo e deixou o ambiente limpo depois da instalação."},
-    {nome:"Mariana Lima", nota:5, texto:"Compra e instalação sem problemas. O aparelho ficou funcionando perfeitamente."}
+    {nome:"Carla Mendes", nota:5, texto:"Instalaram um split na sala com a tubulação toda embutida na parede, sem canaleta aparente. Fizeram em uma manhã, tudo organizado e com acabamento impecável."},
+    {nome:"Rafael Souza", nota:5, texto:"Antes de começar, o técnico explicou onde ficaria cada unidade e por quê. Forraram os móveis, aspiraram o pó do furo e deixaram o quarto mais limpo do que estava."},
+    {nome:"Mariana Lima", nota:5, texto:"Comprei o aparelho com eles e a instalação foi feita dois dias depois. Já testaram na hora, mostraram a temperatura na saída de ar e está funcionando perfeitamente até hoje."}
   ],
 
   /* Trabalhos */
