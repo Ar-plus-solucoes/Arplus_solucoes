@@ -352,7 +352,12 @@
   =============================== */
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("arplus_theme", theme);
+    try {
+      localStorage.setItem("arplus_theme", theme);
+    } catch (_) {}
+    document.documentElement.style.colorScheme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#101827" : "#eef6fb");
     const button = document.getElementById("themeToggle");
     if (button) {
       const dark = theme === "dark";
@@ -363,8 +368,12 @@
   }
 
   function initTheme() {
-    const saved = localStorage.getItem("arplus_theme");
-    applyTheme(saved === "dark" ? "dark" : "light");
+    let saved = "";
+    try {
+      saved = localStorage.getItem("arplus_theme") || "";
+    } catch (_) {}
+    const preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    applyTheme(saved === "dark" || saved === "light" ? saved : preferred);
   }
 
   async function loadSupabaseMedia() {

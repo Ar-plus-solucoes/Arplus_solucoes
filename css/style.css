@@ -993,12 +993,17 @@
 /* ===== Modo escuro neutro ===== */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --ice: #1c2633;
-  --line: rgba(177, 196, 218, 0.14);
-  --mut: #a8b8cb;
+  --ice: #1b2a3c;
+  --line: rgba(177, 196, 218, 0.16);
+  --mut: #b1bfd0;
   --ink: #edf3fa;
-  --cyan: #93abc5;
-  --err: #c87970;
+  --cyan: #75b7df;
+  --err: #f87171;
+  --navy: #a9cae5;
+  --navy-strong: #e8f1f8;
+  --navy-soft: #75a6ca;
+  --blue: #75b7df;
+  --texto: #edf3fa;
   --sh: 0 24px 48px -24px rgba(3, 12, 24, 0.75);
 }
 
@@ -1103,6 +1108,11 @@ html[data-theme="dark"] .card:hover {
   border-color: rgba(220, 228, 238, 0.22);
 }
 
+html[data-theme="dark"] .stats {
+  background: #16335f;
+  color: #fff;
+}
+
 html[data-theme="dark"] .pimg {
   background: #24354a;
 }
@@ -1122,13 +1132,13 @@ html[data-theme="dark"] .st {
 
 /* Botões */
 html[data-theme="dark"] .btn-p {
-  background: #d0d6de;
-  color: #24272d;
+  background: #75b7df;
+  color: #101827;
 }
 
 html[data-theme="dark"] .btn-p:hover {
-  background: #e6eaef;
-  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.8);
+  background: #91c8e7;
+  box-shadow: 0 12px 24px -12px rgba(117, 183, 223, 0.6);
 }
 
 html[data-theme="dark"] .btn-c {
@@ -1158,6 +1168,23 @@ html[data-theme="dark"] .pay label {
   color: #edf3fa;
 }
 
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8092a8;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .pay label:has(input:checked),
+html[data-theme="dark"] .qty button {
+  background: #24384f;
+  color: #edf3fa;
+}
+
+html[data-theme="dark"] .qty {
+  background: #172233;
+  color: #edf3fa;
+}
+
 html[data-theme="dark"] dialog {
   background: #1b2a3c;
   border: 1px solid var(--line);
@@ -1182,6 +1209,77 @@ html[data-theme="dark"] .nav.open .links {
 }
 
 /* ===== Pagina de Avaliacoes ===== */
+html:not([data-theme="dark"]) .rv-sec {
+  --rv-bg: #edf6fb;
+  --rv-card: #fafdff;
+  --rv-borda: rgba(31, 86, 139, 0.16);
+  --rv-texto: #1b2b45;
+  --rv-mut: #667b91;
+  --rv-acento: #4c92c9;
+  --rv-acento-forte: #327aad;
+  background: radial-gradient(900px 420px at 50% 0%, rgba(76, 146, 201, 0.14), transparent 70%), var(--rv-bg);
+  color: var(--rv-texto);
+}
+
+html:not([data-theme="dark"]) .rv-titulo,
+html:not([data-theme="dark"]) .rv-form-box h2,
+html:not([data-theme="dark"]) .rv-nome {
+  color: #16335f;
+}
+
+html:not([data-theme="dark"]) .rv-seta {
+  color: #16335f;
+}
+
+html:not([data-theme="dark"]) .rv-seta:hover {
+  background: rgba(22, 51, 95, 0.08);
+}
+
+html:not([data-theme="dark"]) .rv-ponto {
+  background: rgba(22, 51, 95, 0.25);
+}
+
+html:not([data-theme="dark"]) .rv-campo input,
+html:not([data-theme="dark"]) .rv-campo textarea {
+  color: #1b2b45;
+  background: #fff;
+}
+
+html:not([data-theme="dark"]) .rv-estrelas label {
+  color: #c6d3e6;
+}
+
+html[data-theme="dark"] .rv-sec {
+  --rv-bg: #101827;
+  --rv-card: #1b2a3c;
+  --rv-borda: rgba(177, 196, 218, 0.16);
+  --rv-texto: #edf3fa;
+  --rv-mut: #b1bfd0;
+  --rv-acento: #75b7df;
+  --rv-acento-forte: #91c8e7;
+  background: radial-gradient(900px 420px at 50% 0%, rgba(117, 183, 223, 0.12), transparent 70%), var(--rv-bg);
+  color: var(--rv-texto);
+}
+
+html[data-theme="dark"] .rv-titulo,
+html[data-theme="dark"] .rv-form-box h2,
+html[data-theme="dark"] .rv-nome {
+  color: #f4f6f8;
+}
+
+html[data-theme="dark"] .rv-card,
+html[data-theme="dark"] .rv-form-box {
+  background: #1b2a3c;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.75);
+}
+
+html[data-theme="dark"] .rv-campo input,
+html[data-theme="dark"] .rv-campo textarea {
+  background: #172233;
+  border-color: rgba(177, 196, 218, 0.16);
+  color: #edf3fa;
+}
+
 .rv-sec {
   --rv-bg: #0d1b33;
   --rv-card: rgba(255, 255, 255, 0.04);
