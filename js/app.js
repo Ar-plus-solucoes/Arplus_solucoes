@@ -142,7 +142,7 @@
     if (serv) serv.innerHTML = DATA.services.map(service => `<article class="card rv"><span class="ci b">${service.icon}</span><h3>${service.title}</h3><p class="mut">${service.text}</p><a class="btn btn-p sm" href="contato.html">Solicitar orçamento</a></article>`).join("");
 
     const rev = document.getElementById("rev");
-    if (rev) rev.innerHTML = DATA.reviews.map(review => `<article class="card rv"><div class="st">${"★".repeat(review.nota)}</div><p>“${review.texto}”</p><div class="who"><strong>${review.nome}</strong></div></article>`).join("");
+    if (rev) rev.innerHTML = DATA.reviews.map(review => `<article class="card rv"><div class="st">★ ${Number(review.nota).toFixed(1)}</div><p>“${review.texto}”</p><div class="who"><strong>${review.nome}</strong></div></article>`).join("");
 
     const trab = document.getElementById("trab");
     if (trab) trab.innerHTML = DATA.works.map(work => `<figure class="rv"><div class="pimg">${workMarkup(work)}</div><figcaption>${work.title}</figcaption></figure>`).join("");
@@ -300,7 +300,7 @@
 
   async function initReviews() {
     const app = document.getElementById("app"); if (!app) return;
-    app.innerHTML = `<div class="two"><div><h2>Avaliações de clientes</h2><div class="g2" id="reviewList"></div></div><div class="card"><h2>Deixe sua avaliação</h2><form id="reviewForm"><div class="fld"><label>Seu nome</label><input name="nome" required maxlength="60"></div><div class="stars" aria-label="Nota"><input type="radio" id="s5" name="nota" value="5" checked><label for="s5">★</label><input type="radio" id="s4" name="nota" value="4"><label for="s4">★</label><input type="radio" id="s3" name="nota" value="3"><label for="s3">★</label><input type="radio" id="s2" name="nota" value="2"><label for="s2">★</label><input type="radio" id="s1" name="nota" value="1"><label for="s1">★</label></div><div class="fld"><label>Comentário</label><textarea name="texto" required minlength="3" maxlength="600"></textarea></div><button class="btn btn-p" type="submit">Enviar avaliação</button></form></div></div>`;
+    app.innerHTML = `<div class="two"><div><h2>Avaliações de clientes</h2><div class="g2" id="reviewList"></div></div><div class="card"><h2>Deixe sua avaliação</h2><form id="reviewForm"><div class="fld"><label for="reviewNota">Sua nota (1 a 5)</label><input id="reviewNota" name="nota" type="number" min="1" max="5" step="0.1" value="5" required inputmode="decimal"></div><div class="fld"><label>Comentário</label><textarea name="texto" required minlength="3" maxlength="600"></textarea></div><button class="btn btn-p" type="submit">Enviar avaliação</button></form></div></div>`;
     let savedReviews = [];
     let submittedReviews = [];
     try {
@@ -309,7 +309,7 @@
       console.warn("Não foi possível ler avaliações salvas neste dispositivo:", error);
     }
     const render = () => {
-      document.getElementById("reviewList").innerHTML = [...DATA.reviews, ...submittedReviews, ...savedReviews].map(review => `<article class="card"><div class="st">${"★".repeat(Number(review.nota))}</div><p>“${review.texto}”</p><div class="who"><strong>${review.nome}</strong></div></article>`).join("");
+      document.getElementById("reviewList").innerHTML = [...DATA.reviews, ...submittedReviews, ...savedReviews].map(review => `<article class="card"><div class="st">★ ${Number(review.nota).toFixed(1)}</div><p>“${review.texto}”</p><div class="who"><strong>${review.nome}</strong></div></article>`).join("");
     };
     try {
       const {data, error} = await getSupabaseClient().from("avaliacoes").select("nome,nota,texto").eq("aprovada", true).order("criado_em", {ascending:false});
@@ -326,8 +326,8 @@
       const submitButton = reviewForm.querySelector('button[type="submit"]');
       const form = new FormData(reviewForm);
       const review = {nome:form.get("nome").trim(), nota:Number(form.get("nota")), texto:form.get("texto").trim()};
-      if (!review.nome || review.nome.length > 60 || review.texto.length < 3 || review.texto.length > 600 || !Number.isInteger(review.nota) || review.nota < 1 || review.nota > 5) {
-        toast("Preencha seu nome, comentário e uma nota válida.", true);
+      if (!review.nome || review.nome.length > 60 || review.texto.length < 3 || review.texto.length > 600 || !Number.isFinite(review.nota) || review.nota < 1 || review.nota > 5 || Math.round(review.nota * 10) !== review.nota * 10) {
+        toast("Preencha seu nome, comentário e uma nota entre 1 e 5 com até uma casa decimal.", true);
         return;
       }
       submitButton.disabled = true;

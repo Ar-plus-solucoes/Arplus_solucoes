@@ -159,8 +159,8 @@
     };
 
     status.className = "rv-status";
-    if (!r.nome || r.nome.length > 60 || r.texto.length < 3 || r.texto.length > 600 || !Number.isInteger(r.nota) || r.nota < 1 || r.nota > 5) {
-      status.textContent = "Preencha seu nome, uma nota e um comentário (mínimo 3 letras).";
+    if (!r.nome || r.nome.length > 60 || r.texto.length < 3 || r.texto.length > 600 || !Number.isFinite(r.nota) || r.nota < 1 || r.nota > 5 || Math.round(r.nota * 10) !== r.nota * 10) {
+      status.textContent = "Preencha seu nome, uma nota entre 1 e 5 (com até uma casa decimal) e um comentário (mínimo 3 letras).";
       status.classList.add("erro");
       return;
     }
