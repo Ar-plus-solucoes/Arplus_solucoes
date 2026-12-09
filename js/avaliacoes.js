@@ -45,13 +45,12 @@
     const data = formatarData(r.criado_em);
     return `<article class="rv-card" data-i="${i}" aria-roledescription="slide" aria-label="Avaliação ${i + 1} de ${avaliacoes.length}">
       <span class="rv-aspas" aria-hidden="true">“</span>
-      <div class="rv-nota" aria-label="Nota ${nota} de 5">★ ${nota.toFixed(1)}</div>
+      <div class="rv-nota" role="img" aria-label="Nota ${Math.round(nota)} de 5">${"★".repeat(Math.round(nota))}</div>
       <p class="rv-texto">“${esc(r.texto)}”</p>
       <div class="rv-pessoa">
         <span class="rv-avatar" aria-hidden="true">${esc(iniciais(r.nome))}</span>
         <span><span class="rv-nome">${esc(r.nome)}</span>${data ? `<span class="rv-data">${data}</span>` : ""}</span>
       </div>
-      <a class="rv-google" href="https://www.google.com/maps/search/?api=1&query=Ar%20Plus%20Solu%C3%A7%C3%B5es%20em%20Ar%20Condicionado%20Cosm%C3%B3polis" target="_blank" rel="noopener">Ver no Google →</a>
     </article>`;
   }
 
@@ -160,8 +159,8 @@
     };
 
     status.className = "rv-status";
-    if (!r.nome || r.nome.length > 60 || r.texto.length < 3 || r.texto.length > 600 || !Number.isFinite(r.nota) || r.nota < 1 || r.nota > 5 || Math.round(r.nota * 10) !== r.nota * 10) {
-      status.textContent = "Preencha seu nome, uma nota entre 1 e 5 (com até uma casa decimal) e um comentário (mínimo 3 letras).";
+    if (!r.nome || r.nome.length > 60 || r.texto.length < 3 || r.texto.length > 600 || !Number.isFinite(r.nota) || r.nota < 1 || r.nota > 5 || !Number.isInteger(r.nota)) {
+      status.textContent = "Preencha seu nome, escolha de 1 a 5 estrelas e escreva um comentário com pelo menos 3 letras.";
       status.classList.add("erro");
       return;
     }
