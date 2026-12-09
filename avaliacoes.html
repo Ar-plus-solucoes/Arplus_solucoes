@@ -20,7 +20,7 @@
     <div class="w nav" id="mainNav">
       <a class="logo" href="index.html" aria-label="Ar Plus - página inicial"><img class="logo-img" src="img/logo-simbolo.png" alt="Logo Ar Plus" width="52" height="52"><span>AR PLUS<small>Soluções em ar</small></span></a>
       <nav class="links" aria-label="Navegação principal"><a href="index.html">Início</a><a href="produtos.html">Produtos</a><a href="trabalhos.html">Trabalhos</a><a href="contato.html">Contato</a></nav>
-      <a class="ib" href="carrinho.html" title="Carrinho" aria-label="Carrinho">🛒<span class="bdg" id="cartBadge"></span></a><button class="ib" id="themeToggle" type="button" aria-label="Ativar modo escuro">☾</button><button class="ib burger" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menu">☰</button>
+      <a class="ib" href="carrinho.html" title="Carrinho" aria-label="Carrinho"><span data-icon="cart"></span><span class="bdg" id="cartBadge"></span></a><button class="ib" id="themeToggle" type="button" aria-label="Ativar modo escuro"><span data-icon="moon"></span></button><button class="ib burger" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menu"><span data-icon="menu"></span></button>
     </div>
   </header>
 
@@ -46,10 +46,16 @@
               <input id="rvNome" name="nome" required maxlength="60" autocomplete="name">
             </div>
 
-            <div class="rv-campo">
-              <label for="rvNota">Sua nota (1 a 5)</label>
-              <input id="rvNota" name="nota" type="number" min="1" max="5" step="0.1" value="5" required inputmode="decimal">
-            </div>
+            <fieldset class="rv-campo">
+              <legend>Sua nota (1 a 5)</legend>
+              <div class="stars" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">
+                <input id="rvNota5" name="nota" type="radio" value="5" checked><label for="rvNota5" aria-label="5 estrelas">★</label>
+                <input id="rvNota4" name="nota" type="radio" value="4"><label for="rvNota4" aria-label="4 estrelas">★</label>
+                <input id="rvNota3" name="nota" type="radio" value="3"><label for="rvNota3" aria-label="3 estrelas">★</label>
+                <input id="rvNota2" name="nota" type="radio" value="2"><label for="rvNota2" aria-label="2 estrelas">★</label>
+                <input id="rvNota1" name="nota" type="radio" value="1"><label for="rvNota1" aria-label="1 estrela">★</label>
+              </div>
+            </fieldset>
 
             <div class="rv-campo">
               <label for="rvTexto">Comentário</label>
@@ -71,7 +77,7 @@
         <div>
           <h4>AR PLUS</h4>
           <p>Venda, instalação e manutenção de ar condicionado em Cosmópolis e região.</p>
-          <div class="soc"><a href="https://wa.me/5519991874740" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a><a href="https://www.instagram.com/arplussolucoesarcondicionado" target="_blank" rel="noopener" aria-label="Instagram">IG</a></div>
+          <div class="soc"><a href="https://wa.me/5519991874740" target="_blank" rel="noopener" aria-label="WhatsApp"><span data-icon="whatsapp"></span></a><a href="https://www.instagram.com/arplussolucoesarcondicionado" target="_blank" rel="noopener" aria-label="Instagram"><span data-icon="instagram"></span></a></div>
         </div>
         <div>
           <h4>Páginas</h4>

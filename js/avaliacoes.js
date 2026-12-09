@@ -51,6 +51,7 @@
         <span class="rv-avatar" aria-hidden="true">${esc(iniciais(r.nome))}</span>
         <span><span class="rv-nome">${esc(r.nome)}</span>${data ? `<span class="rv-data">${data}</span>` : ""}</span>
       </div>
+      <a class="rv-google" href="https://www.google.com/maps/search/?api=1&query=Ar%20Plus%20Solu%C3%A7%C3%B5es%20em%20Ar%20Condicionado%20Cosm%C3%B3polis" target="_blank" rel="noopener">Ver no Google →</a>
     </article>`;
   }
 
