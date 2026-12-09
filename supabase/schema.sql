@@ -5,11 +5,16 @@ create table if not exists avaliacoes (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   nome text not null check(char_length(nome) between 1 and 60),
-  nota int not null check(nota between 1 and 5),
+  nota numeric(2,1) not null check(nota between 1 and 5),
   texto text not null check(char_length(texto) between 3 and 600),
   aprovada boolean not null default true,
   criado_em timestamptz not null default now()
 );
+
+-- Permite notas quebradas (por exemplo, 4.5) em bancos onde a coluna ainda é integer.
+alter table public.avaliacoes
+  alter column nota type numeric(2,1)
+  using round(nota::numeric, 1);
 
 create table if not exists pedidos (
   id uuid primary key default gen_random_uuid(),
