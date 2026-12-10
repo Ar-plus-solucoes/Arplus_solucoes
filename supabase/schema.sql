@@ -68,6 +68,7 @@ create table if not exists trabalhos (
 
 alter table avaliacoes alter column user_id drop not null;
 alter table avaliacoes alter column aprovada set default true;
+update public.avaliacoes set aprovada = true where aprovada = false;
 alter table pedidos alter column user_id drop not null;
 alter table mensagens alter column email drop not null;
 
@@ -231,3 +232,83 @@ create policy "admin gerencia arquivos"
 insert into public.admins(user_id)
 select id from auth.users where email = 'SEU_EMAIL_AQUI'
 on conflict do nothing;
+
+-- =====================================================================
+-- SEGURANÇA E ANTI-SPAM (seguro para executar várias vezes)
+-- =====================================================================
+
+-- Campos novos usados pelo site
+alter table public.produtos  add column if not exists promo text;
+alter table public.trabalhos add column if not exists categoria text;
+alter table public.trabalhos add column if not exists descricao text;
+
+-- Limites de tamanho (NOT VALID: não bloqueia registros antigos)
+alter table public.mensagens drop constraint if exists mensagens_tamanhos;
+alter table public.mensagens add constraint mensagens_tamanhos check (
+  char_length(nome) between 1 and 80
+  and char_length(mensagem) between 1 and 1000
+  and (telefone is null or char_length(telefone) <= 20)
+  and (email is null or char_length(email) <= 120)
+  and (assunto is null or char_length(assunto) <= 60)
+) not valid;
+
+alter table public.pedidos drop constraint if exists pedidos_tamanhos;
+alter table public.pedidos add constraint pedidos_tamanhos check (
+  jsonb_typeof(itens) = 'array'
+  and jsonb_array_length(itens) between 1 and 30
+  and pg_column_size(cliente) < 2000
+  and pg_column_size(endereco) < 2000
+  and (observacao is null or char_length(observacao) <= 600)
+) not valid;
+
+alter table public.avaliacoes drop constraint if exists avaliacoes_nota_inteira;
+
+-- Ninguém de fora pode alterar avaliação nem mudar status de pedido:
+-- os inserts exigem aprovada = true e status = 'novo', e só
+-- administradores podem editar ou apagar (política "admin total").
+
+-- Limite de envios por hora (protege contra robôs)
+create or replace function public.limitar_envios()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  recentes integer;
+  limite integer := 40;
+begin
+  if public.is_admin() then
+    return new;
+  end if;
+
+  execute format(
+    'select count(*) from public.%I where criado_em > now() - interval ''1 hour''',
+    tg_table_name
+  ) into recentes;
+
+  if recentes >= limite then
+    raise exception 'Muitos envios em pouco tempo. Tente novamente mais tarde.';
+  end if;
+
+  return new;
+end
+$$;
+
+revoke all on function public.limitar_envios() from public;
+
+-- Avaliações não têm limite de quantidade nem bloqueio de comentário repetido.
+drop trigger if exists limitar_envios on public.avaliacoes;
+
+drop trigger if exists limitar_envios on public.mensagens;
+create trigger limitar_envios before insert on public.mensagens
+  for each row execute function public.limitar_envios();
+
+drop trigger if exists limitar_envios on public.pedidos;
+create trigger limitar_envios before insert on public.pedidos
+  for each row execute function public.limitar_envios();
+
+-- Visitantes (anon) não leem mensagens nem pedidos de ninguém.
+revoke select, update, delete on public.mensagens from anon;
+revoke select, update, delete on public.pedidos from anon;
+revoke update, delete on public.avaliacoes from anon;
